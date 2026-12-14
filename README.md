@@ -1,53 +1,58 @@
-# Daily Word Log 
+# Daily Word Log
 
-> **Personal Faith & Daily Meditation Tracking Web Application**  
-> A mobile-friendly web application designed to capture daily Scripture verses, personal reflections, and prayer notes—helping users track spiritual growth, manage weekly habits, and explore keyword trends over time.
+> **Personal Faith, Habit & Reading Tracking Web Application**  
+> A mobile-first web application for recording daily QT/meditations, prayers, sermons, fellowship gatherings, and reading progress—built as a practical daily habit tracker and an evolving backend/AI engineering portfolio.
 
-**[Service Link]** https://daily-word-project.vercel.app/
-
----
-
-## Background & Motivation
-- **The Problem:** Writing quiet time (QT) notes in physical notebooks often leads to forgotten insights and lost momentum. Existing apps often enforce rigid single-entry limits, lack habit tracking, or offer rigid daily devotionals.
-
-- **The Solution:** A flexible, user-driven digital log where users can record **unlimited Scripture entries** per day, attach custom QT sources, manage **weekly faith goals with day-by-day habit tracking (Smart Fallback)**, tag key themes, and leverage **AI-powered tag extraction** for seamless keyword organization.
-
+**[Live Service]** https://daily-word-project.vercel.app/
 
 ---
 
-## Tech Stack & Architecture
+## Overview & Motivation
+- **Problem:** Recording quiet time (QT), reading, and weekly habits across scattered notes or rigid apps makes long-term consistency and pattern tracking difficult.
+- **Solution:** A unified, mobile-friendly web app supporting flexible daily entries, weekly goal/habit tracking, multi-source book search & reviews, timezone-aware push notifications, and AI-assisted insights.
 
-### Frontend
-- **Framework:** React.js (Vite)
-- **Styling:** Tailwind CSS (Mobile-first PWA responsive design)
-- **State Management & Routing:** React Context API / React Router
+---
+
+## Architecture & Tech Stack
+
+### System Flow
+`React (Vite, Tailwind CSS)` ──▶ `Spring Boot (MyBatis & JPA)` ──▶ `PostgreSQL (Supabase)`  
+                                      ├──▶ `Book Search APIs (Kakao / Google Books)`  
+                                      ├──▶ `Web Push / Scheduler (IANA Timezone)`  
+                                      └──▶ `AI Service / LLM API (Tags, Summary & Book Recommendation)`
+
+### Tech Stack
+- **Frontend:** React, Vite, Tailwind CSS (Mobile-first responsive / PWA-ready)
+- **Backend:** Java 17+, Spring Boot, Spring Security (JWT), MyBatis, Spring Data JPA / Hibernate
+- **Database:** PostgreSQL on Supabase (`UUID` identifiers, `OffsetDateTime` / `TIMESTAMPTZ` consistency)
+- **AI & Notifications:** LLM/AI integration for keyword tagging, weekly insights & book recommendations; Web Push subscriptions with IANA timezone (`Asia/Seoul`, `Europe/London`, etc.) scheduling
+
+### Key Engineering Decisions
+- **Java / Spring Boot Consolidation:** Consolidated core backend logic onto Java and Spring Boot (combining MyBatis for tailored queries/aggregations with JPA) to leverage production backend experience, strong typing, and consistent domain modeling.
+- **Timezone-Safe Daily Push Notifications:** Stores device info, IANA timezone, notification time, and `last_notified_date` so daily 09:00 local notifications adapt across timezones (such as moving between Seoul and London) without duplicate sends.
+
+- ### Security & Architecture Rationale
+- **Privacy-First Backend Choice (Java / Spring Boot):** Because personal faith notes, prayers, and reflections contain sensitive personal context, Java and Spring Boot were chosen to prioritize structured domain modeling, security controls, and long-term maintainability.
+- **Practical AI Integration:** Rather than over-engineering custom model hosting upfront, external AI API integration was adopted to deliver practical features (keyword extraction, reading recommendations, and user analytics) quickly while keeping room for structured prompts, fallbacks, and future MLOps expansion.
 
 
-### Backend & Database (Polyglot Microservice)
-- **Core Main Backend:** Java 17 / Spring Boot (Spring Web, Spring Data JPA, Lombok)
-- **AI Execution Microservice:** Python 3.11 / FastAPI (Uvicorn)
-- **Database:** PostgreSQL on Supabase (`UUID` primary keys, standard JDBC connection, Spring Data JPA / Hibernate ORM)
-- **Authentication & Security:** Spring Security `BCryptPasswordEncoder` & `jjwt` (JWT-based secure authentication & persistent sessions)
+### Access Control & Sharing Model
+- **JWT Auth & Ownership Isolation:** Authenticated via JWT, enforcing user-scoped access so private reflections and personal records remain restricted to the owner.
+- **Selective Sharing & Future Verse Feed:** Supports public visibility options on reading records, with planned expansion for browsing public reflections filtered by Bible verse.
 
-
-### AI / MLOps Features
-- **AI Tag Extraction:** Integrated OpenAI (`gpt-4o-mini`) API endpoint (`/api/v1/ai/extract-tags`) with a robust rule-based mock engine fallback.
-- **Planned Expansion:** Vector search / RAG for theological book recommendations and weekly AI spiritual reports.
-
+### Current Status & Upcoming Work
+- **In Progress:** Core backend domain stabilization, book search/reviews, weekly activity aggregation, and timezone-aware daily push notifications.
+- **Planned:** AI features (book recommendations, weekly insights/summaries) and cloud deployment / CI/CD pipeline refinement.
 
 ---
 
 ## Key Features
-
-1. **Flexible Meditation & Scripture Log**
-   - Unlimited daily entry registration with AI-assisted or user-defined custom tag management.
-
-2. **Weekly Goal Tracker & Habit Grid (일~토)**
-   - Day-by-day toggle tracking with automated PostgreSQL `ON CONFLICT` Upsert persistence.
-   - **Smart Fallback System:** Automatically loads current week goals; if none exist, intelligently fetches the previous week's goal text while resetting habit check states for a fresh start.
-
-3. **AI-Powered Keyword Tagging**
-   - Automatically extracts core spiritual keywords and themes from meditation notes.
+1. **Daily Spiritual & Routine Logging:** Track QT, meditations, prayers, sermons, and gatherings with structured timestamps and tags.
+2. **Weekly Goal & Habit Tracker:** Manage weekly goals and day-by-day completion with upsert persistence and smart week-to-week fallback.
+3. **Book Curation, Search & Multi-Review:** Prioritize internal `book_item` records with fallback search across Korean (Kakao) and English (Google Books) sources, plus multi-review management per book.
+4. **Weekly 6-Category Dashboard:** Aggregates weekly counts across total activity, QT, reading (`bookCount`), gatherings, sermons, and prayer.
+5. **Timezone-Aware Push Notifications:** Schedules daily local 09:00 reminders across devices using user timezone and `last_notified_date` guards.
+6. **AI Tagging & Planned AI Insights:** Extracts keywords from notes and expands into weekly summaries and personalized book recommendations.
 
 ---
 
