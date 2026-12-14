@@ -63,6 +63,7 @@ erDiagram
     user_detail ||--o{ user_qt : references
     user_detail ||--o{ daily_log : references
     user_detail ||--o{ weekly_goals : references
+    user_detail ||--{ user_push_subscriptions : references
     institute ||--o{ user_qt : references
     daily_log ||--o{ word_entries : references
     user_detail ||--o{ user_tag : references
@@ -247,3 +248,24 @@ erDiagram
         TIMESTAMPTZ insert_dt 
         TIMESTAMPTZ update_dt 
     }
+
+    user_push_subscriptions (
+       BIGSERIAL push_subscription_code  PK
+       UUID user_detail_code        
+       TEXT endpoint               
+       TEXT p256dh_key              
+       TEXT auth_key                
+       VARCHAR(20) device_type            
+       VARCHAR(100) device_name            
+       BOOLEAN is_enabled              
+       VARCHAR(64)  timezone               
+       SMALLINT notify_hour             
+       SMALLINT notify_minute           
+       DATE last_notified_date     
+       INTEGER failure_count           
+       TIMESTAMPTZ insert_dt               
+       TIMESTAMPTZ update_dt               
+       TIMESTAMPTZ delete_dt              
+      }
+
+
