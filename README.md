@@ -209,7 +209,7 @@ erDiagram
 
     weekly_goals {
         BIGSERIAL weekly_goal_code PK
-        BigInt user_detail_code 
+        UUID user_detail_code 
         DATE start_date 
         VARCHAR(255) goal_content
         BOOLEAN is_sun 
