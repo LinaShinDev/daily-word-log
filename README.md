@@ -63,7 +63,7 @@ erDiagram
     user_detail ||--o{ user_qt : references
     user_detail ||--o{ daily_log : references
     user_detail ||--o{ weekly_goals : references
-    user_detail ||--{ user_push_subscriptions : references
+    user_detail ||--o{ user_push_subscriptions : references
     institute ||--o{ user_qt : references
     daily_log ||--o{ word_entries : references
     user_detail ||--o{ user_tag : references
@@ -197,7 +197,7 @@ erDiagram
         TEXT content
         TEXT meditation_guide 
         VARCHAR(255) keyword 
-           TIMESTAMPTZ insert_dt
+        TIMESTAMPTZ insert_dt
         TIMESTAMPTZ update_dt
         TIMESTAMPTZ delete_dt
     }
@@ -216,7 +216,7 @@ erDiagram
         BOOLEAN is_sat
         BOOLEAN is_copied
         
-           TIMESTAMPTZ insert_dt
+        TIMESTAMPTZ insert_dt
         TIMESTAMPTZ update_dt
     }
 
@@ -266,6 +266,6 @@ erDiagram
        TIMESTAMPTZ insert_dt               
        TIMESTAMPTZ update_dt               
        TIMESTAMPTZ delete_dt              
-      }
+    }
 
 
