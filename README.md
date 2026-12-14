@@ -249,7 +249,7 @@ erDiagram
         TIMESTAMPTZ update_dt 
     }
 
-    user_push_subscriptions (
+    user_push_subscriptions {
        BIGSERIAL push_subscription_code  PK
        UUID user_detail_code        
        TEXT endpoint               
