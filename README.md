@@ -88,13 +88,11 @@ environment-specific API URLs from the client bundle.
 5. **Timezone-aware push reminders** — per-device schedule with duplicate
    send guards.
 
-## Run Locally
+## Source Code
 
-```bash
-cp .env.example .env   # fill in your own values
-docker compose up --build
-# open http://localhost
-```
+The source repository is private because the service stores personal
+reflections and prayer records. This page documents the architecture,
+engineering decisions, and current status of the live service.
 
 ## Roadmap
 
