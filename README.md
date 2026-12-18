@@ -1,58 +1,108 @@
 # Daily Word Log
 
-> **Personal Faith, Habit & Reading Tracking Web Application**  
-> A mobile-first web application for recording daily QT/meditations, prayers, sermons, fellowship gatherings, and reading progress—built as a practical daily habit tracker and an evolving backend/AI engineering portfolio.
+> A mobile-first web application for recording daily QT/meditations, prayers,
+> sermons, fellowship gatherings, and reading progress. Built as a practical
+> daily habit tracker and an evolving backend/AI engineering portfolio.
 
-**[Live Service]** https://daily-word-project.vercel.app/
-
----
-
-## Overview & Motivation
-- **Problem:** Recording quiet time (QT), reading, and weekly habits across scattered notes or rigid apps makes long-term consistency and pattern tracking difficult.
-- **Solution:** A unified, mobile-friendly web app supporting flexible daily entries, weekly goal/habit tracking, multi-source book search & reviews, timezone-aware push notifications, and AI-assisted insights.
+**Live service:** HTTPS deployment in progress (AWS Lightsail, Singapore)
 
 ---
 
-## Architecture & Tech Stack
+## Overview
 
-### System Flow
-`React (Vite, Tailwind CSS)` ──▶ `Spring Boot (MyBatis & JPA)` ──▶ `PostgreSQL (Supabase)`  
-                                      ├──▶ `Book Search APIs (Kakao / Google Books)`  
-                                      ├──▶ `Web Push / Scheduler (IANA Timezone)`  
-                                      └──▶ `AI Service / LLM API (Tags, Summary & Book Recommendation)`
+Recording quiet time (QT), reading, and weekly habits across scattered notes
+makes long-term consistency and pattern tracking difficult. Daily Word Log
+brings them into one mobile-friendly app with flexible daily entries, weekly
+goal tracking, multi-source book search, and timezone-aware reminders.
 
-### Tech Stack
-- **Frontend:** React, Vite, Tailwind CSS (Mobile-first responsive / PWA-ready)
-- **Backend:** Java 17+, Spring Boot, Spring Security (JWT), MyBatis, Spring Data JPA / Hibernate
-- **Database:** PostgreSQL on Supabase (`UUID` identifiers, `OffsetDateTime` / `TIMESTAMPTZ` consistency)
-- **AI & Notifications:** LLM/AI integration for keyword tagging, weekly insights & book recommendations; Web Push subscriptions with IANA timezone (`Asia/Seoul`, `Europe/London`, etc.) scheduling
+## Status
 
-### Key Engineering Decisions
-- **Java / Spring Boot Consolidation:** Consolidated core backend logic onto Java and Spring Boot (combining MyBatis for tailored queries/aggregations with JPA) to leverage production backend experience, strong typing, and consistent domain modeling.
-- **Timezone-Safe Daily Push Notifications:** Stores device info, IANA timezone, notification time, and `last_notified_date` so daily 09:00 local notifications adapt across timezones (such as moving between Seoul and London) without duplicate sends.
+| Area | Status |
+|---|---|
+| Daily QT / prayer / sermon / gathering logs | Implemented |
+| Weekly goals and 6-category dashboard | Implemented |
+| Book search (Kakao / Google Books) and reviews | Implemented |
+| JWT authentication and user-scoped data access | Implemented |
+| Docker deployment (Lightsail + GHCR) | Implemented (HTTP; HTTPS in progress) |
+| Timezone-aware Web Push reminders | In progress |
+| AI book classification and tag recommendation | Planned |
+| AI weekly insights | Planned |
 
-- ### Security & Architecture Rationale
-- **Privacy-First Backend Choice (Java / Spring Boot):** Because personal faith notes, prayers, and reflections contain sensitive personal context, Java and Spring Boot were chosen to prioritize structured domain modeling, security controls, and long-term maintainability.
-- **Practical AI Integration:** Rather than over-engineering custom model hosting upfront, external AI API integration was adopted to deliver practical features (keyword extraction, reading recommendations, and user analytics) quickly while keeping room for structured prompts, fallbacks, and future MLOps expansion.
+## Architecture
 
+```text
+React (Vite, Tailwind CSS)
+        │  relative /api/v1 requests
+        ▼
+nginx ──▶ Spring Boot (Java 17, MyBatis + JPA)
+                    ├──▶ PostgreSQL (Supabase, Singapore)
+                    ├──▶ Kakao / Google Books APIs
+                    ├──▶ Web Push scheduler (IANA timezones)
+                    └──▶ LLM API (planned: classification, tagging)
+```
 
-### Access Control & Sharing Model
-- **JWT Auth & Ownership Isolation:** Authenticated via JWT, enforcing user-scoped access so private reflections and personal records remain restricted to the owner.
-- **Selective Sharing & Future Verse Feed:** Supports public visibility options on reading records, with planned expansion for browsing public reflections filtered by Bible verse.
+Images are built by GitHub Actions and published to GHCR. The Lightsail
+server (1 GB) only pulls images and runs them with Docker Compose, so no
+build load lands on the small instance. The frontend calls a relative
+`/api/v1` path and nginx proxies it to the backend, which removes CORS and
+environment-specific API URLs from the client bundle.
 
-### Current Status & Upcoming Work
-- **In Progress:** Core backend domain stabilization, book search/reviews, weekly activity aggregation, and timezone-aware daily push notifications.
-- **Planned:** AI features (book recommendations, weekly insights/summaries) and cloud deployment / CI/CD pipeline refinement.
+## Tech Stack
 
----
+- **Frontend:** React, Vite, Tailwind CSS (mobile-first, PWA-ready)
+- **Backend:** Java 17, Spring Boot, Spring Security (JWT), MyBatis,
+  Spring Data JPA / Hibernate
+- **Database:** PostgreSQL on Supabase (UUID identifiers,
+  `TIMESTAMPTZ` / `OffsetDateTime` consistency)
+- **Infrastructure:** Docker Compose, nginx, AWS Lightsail (Singapore),
+  GitHub Actions, GHCR
+
+## Key Engineering Decisions
+
+- **MyBatis + JPA together:** JPA for domain persistence, MyBatis for
+  tailored aggregation queries behind the weekly dashboard.
+- **Timezone-safe reminders:** each push subscription stores its IANA
+  timezone, preferred time, and `last_notified_date`, so a 09:00 local
+  reminder follows the user across timezones (e.g. Seoul → London) without
+  duplicate sends.
+- **Small-instance deployment:** JVM heap capped (`-Xmx512m`), Hikari pool
+  limited to 5, container log rotation, and pull-only deployment keep the
+  service stable on a 1 GB instance.
+- **Secrets via environment:** configuration is injected through environment
+  variables; no secret files are baked into images or committed.
+- **Practical AI integration (planned):** statistics are computed in
+  SQL/Java; the LLM is used only for classification, tag recommendation,
+  and interpretation, with structured JSON output and fallbacks.
 
 ## Key Features
-1. **Daily Spiritual & Routine Logging:** Track QT, meditations, prayers, sermons, and gatherings with structured timestamps and tags.
-2. **Weekly Goal & Habit Tracker:** Manage weekly goals and day-by-day completion with upsert persistence and smart week-to-week fallback.
-3. **Book Curation, Search & Multi-Review:** Prioritize internal `book_item` records with fallback search across Korean (Kakao) and English (Google Books) sources, plus multi-review management per book.
-4. **Weekly 6-Category Dashboard:** Aggregates weekly counts across total activity, QT, reading (`bookCount`), gatherings, sermons, and prayer.
-5. **Timezone-Aware Push Notifications:** Schedules daily local 09:00 reminders across devices using user timezone and `last_notified_date` guards.
-6. **AI Tagging & Planned AI Insights:** Extracts keywords from notes and expands into weekly summaries and personalized book recommendations.
+
+1. **Daily spiritual & routine logging** — QT, meditations, prayers,
+   sermons, and gatherings with timestamps and tags.
+2. **Weekly goal & habit tracker** — day-by-day completion with upsert
+   persistence and week-to-week fallback.
+3. **Book curation & search** — internal catalogue first, then Kakao
+   (Korean) and Google Books (English) fallback search, with per-user
+   status, progress, rating, and reviews.
+4. **Weekly 6-category dashboard** — aggregated counts for total activity,
+   QT, reading, gatherings, sermons, and prayer.
+5. **Timezone-aware push reminders** — per-device schedule with duplicate
+   send guards.
+
+## Run Locally
+
+```bash
+cp .env.example .env   # fill in your own values
+docker compose up --build
+# open http://localhost
+```
+
+## Roadmap
+
+- HTTPS with a custom domain
+- AI Christian-book classification (3 categories), then tag recommendation
+- AI weekly insights with fallback handling
+- Reboot-recovery and smoke-test automation
+
 
 ---
 
