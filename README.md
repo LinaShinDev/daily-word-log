@@ -4,7 +4,7 @@
 > sermons, fellowship gatherings, and reading progress. Built as a practical
 > daily habit tracker and an evolving backend/AI engineering portfolio.
 
-**Live service:** HTTPS deployment in progress (AWS Lightsail, Singapore)
+**Live service:** [wordlog.linashin.dev](https://wordlog.linashin.dev)
 
 ---
 
@@ -23,7 +23,8 @@ goal tracking, multi-source book search, and timezone-aware reminders.
 | Weekly goals and 6-category dashboard | Implemented |
 | Book search (Kakao / Google Books) and reviews | Implemented |
 | JWT authentication and user-scoped data access | Implemented |
-| Docker deployment (Lightsail + GHCR) | Implemented (HTTP; HTTPS in progress) |
+| Docker deployment with HTTPS on a custom domain | Implemented |
+| CI/CD (GitHub Actions → GHCR → Lightsail) | Implemented |
 | Timezone-aware Web Push reminders | In progress |
 | AI book classification and tag recommendation | Planned |
 | AI weekly insights | Planned |
@@ -32,7 +33,9 @@ goal tracking, multi-source book search, and timezone-aware reminders.
 
 ```text
 React (Vite, Tailwind CSS)
-        │  relative /api/v1 requests
+        │  HTTPS (wordlog.linashin.dev)
+        ▼
+Caddy (TLS termination, automatic certificates)
         ▼
 nginx ──▶ Spring Boot (Java 17, MyBatis + JPA)
                     ├──▶ PostgreSQL (Supabase, Singapore)
@@ -41,11 +44,15 @@ nginx ──▶ Spring Boot (Java 17, MyBatis + JPA)
                     └──▶ LLM API (planned: classification, tagging)
 ```
 
-Images are built by GitHub Actions and published to GHCR. The Lightsail
-server (1 GB) only pulls images and runs them with Docker Compose, so no
-build load lands on the small instance. The frontend calls a relative
-`/api/v1` path and nginx proxies it to the backend, which removes CORS and
-environment-specific API URLs from the client bundle.
+On every push to `main`, GitHub Actions builds the frontend and backend
+images, publishes them to GHCR, and deploys them to the Lightsail server
+(1 GB), which only pulls images and runs them with Docker Compose — so no
+build load lands on the small instance. The deploy step connects with a
+dedicated, least-privilege SSH key that is restricted on the server to
+running only the deploy script, then smoke-tests the live HTTPS URL.
+Caddy terminates TLS with automatically renewed certificates and reverse
+proxies to nginx, which serves the frontend and proxies `/api/` requests
+to the backend.
 
 ## Tech Stack
 
@@ -54,8 +61,8 @@ environment-specific API URLs from the client bundle.
   Spring Data JPA / Hibernate
 - **Database:** PostgreSQL on Supabase (UUID identifiers,
   `TIMESTAMPTZ` / `OffsetDateTime` consistency)
-- **Infrastructure:** Docker Compose, nginx, AWS Lightsail (Singapore),
-  GitHub Actions, GHCR
+- **Infrastructure:** Docker Compose, Caddy, nginx, AWS Lightsail
+  (Singapore), GitHub Actions CI/CD, GHCR
 
 ## Key Engineering Decisions
 
@@ -96,10 +103,9 @@ engineering decisions, and current status of the live service.
 
 ## Roadmap
 
-- HTTPS with a custom domain
 - AI Christian-book classification (3 categories), then tag recommendation
 - AI weekly insights with fallback handling
-- Reboot-recovery and smoke-test automation
+- Reboot-recovery verification
 
 
 ---
